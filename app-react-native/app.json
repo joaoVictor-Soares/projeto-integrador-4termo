@@ -1,4 +1,3 @@
-
 {
   "expo": {
     "name": "app-react-native",
@@ -41,7 +40,11 @@
           "recordAudioAndroid": false
         }
       ],
-      "expo-secure-store"
+      "expo-secure-store",
+      "expo-font",
+      "expo-image",
+      "expo-status-bar",
+      "expo-web-browser"
     ],
     "experiments": {
       "typedRoutes": true,
