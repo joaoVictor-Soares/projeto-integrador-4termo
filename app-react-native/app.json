@@ -1,3 +1,4 @@
+
 {
   "expo": {
     "name": "app-react-native",
@@ -32,7 +33,15 @@
           "image": "./assets/images/splash-icon.png",
           "imageWidth": 76
         }
-      ]
+      ],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Permitir que $(PRODUCT_NAME) acesse a câmera para inspecionar peças.",
+          "recordAudioAndroid": false
+        }
+      ],
+      "expo-secure-store"
     ],
     "experiments": {
       "typedRoutes": true,
