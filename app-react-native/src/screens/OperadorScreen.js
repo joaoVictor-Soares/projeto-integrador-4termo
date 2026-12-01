@@ -28,6 +28,9 @@ import {
   buscarStatusAtuador,
 } from '../services/monitoramentoService';
 
+import ControleColeta from '../components/ControleColeta';
+
+
 function extrairLista(resposta) {
   if (Array.isArray(resposta)) {
     return resposta;
@@ -313,6 +316,12 @@ export default function OperadorScreen() {
             PERFIL: {usuario?.perfil || 'NÃO IDENTIFICADO'}
           </Text>
         </View>
+
+        <ControleColeta
+          perfil={usuario?.perfil}
+          coletaAtiva={coletaAtiva}
+          onMudou={() => carregarDados(true)}
+        />
 
         <TouchableOpacity
           style={[
