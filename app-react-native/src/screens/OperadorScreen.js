@@ -30,7 +30,6 @@ import {
 
 import ControleColeta from '../components/ControleColeta';
 
-
 function extrairLista(resposta) {
   if (Array.isArray(resposta)) {
     return resposta;
@@ -266,6 +265,7 @@ export default function OperadorScreen() {
   }
 
   const statusEsteira = esteira?.status;
+
   const statusEsteiraAtivo =
     String(statusEsteira || '').toUpperCase() === 'ATIVA';
 
@@ -302,6 +302,7 @@ export default function OperadorScreen() {
         </Text>
       </View>
 
+      {/* CABEÇALHO DO USUÁRIO */}
       <View style={styles.userContainer}>
         <View style={styles.userInfo}>
           <Text style={styles.userLabel}>
@@ -317,12 +318,6 @@ export default function OperadorScreen() {
           </Text>
         </View>
 
-        <ControleColeta
-          perfil={usuario?.perfil}
-          coletaAtiva={coletaAtiva}
-          onMudou={() => carregarDados(true)}
-        />
-
         <TouchableOpacity
           style={[
             styles.logoutButton,
@@ -335,6 +330,15 @@ export default function OperadorScreen() {
             {saindo ? 'SAINDO...' : 'SAIR'}
           </Text>
         </TouchableOpacity>
+      </View>
+
+      {/* PAINEL DE CONTROLE EM LARGURA COMPLETA */}
+      <View style={styles.controleContainer}>
+        <ControleColeta
+          perfil={usuario?.perfil}
+          coletaAtiva={statusEsteiraAtivo}
+          onMudou={() => carregarDados(true)}
+        />
       </View>
 
       {erroConexao && (
@@ -573,10 +577,12 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: '#050807',
   },
+
   content: {
     padding: 18,
     paddingBottom: 35,
   },
+
   header: {
     marginTop: 35,
     marginBottom: 20,
@@ -584,6 +590,7 @@ const styles = StyleSheet.create({
     borderBottomColor: '#00ff88',
     paddingBottom: 14,
   },
+
   title: {
     color: '#00ff88',
     fontSize: 25,
@@ -591,12 +598,14 @@ const styles = StyleSheet.create({
     fontFamily: 'monospace',
     letterSpacing: 1,
   },
+
   subtitle: {
     color: '#65b98c',
     fontSize: 11,
     fontFamily: 'monospace',
     marginTop: 8,
   },
+
   userContainer: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -605,45 +614,58 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: '#17663e',
     padding: 15,
-    marginBottom: 18,
-    borderRadius: 6,
+    marginBottom: 12,
+    borderRadius: 8,
   },
+
   userInfo: {
     flex: 1,
   },
+
   userLabel: {
     color: '#65b98c',
     fontSize: 10,
     fontFamily: 'monospace',
     marginBottom: 5,
   },
+
   userName: {
     color: '#00ff88',
     fontSize: 16,
     fontWeight: 'bold',
   },
+
   userProfile: {
     color: '#65b98c',
     fontSize: 10,
     marginTop: 5,
   },
+
   logoutButton: {
     backgroundColor: '#260b10',
     borderWidth: 1,
     borderColor: '#ff3355',
     paddingVertical: 10,
     paddingHorizontal: 15,
-    borderRadius: 4,
+    borderRadius: 6,
     marginLeft: 10,
   },
+
   logoutButtonText: {
     color: '#ff5570',
     fontWeight: 'bold',
     fontFamily: 'monospace',
   },
+
   buttonDisabled: {
     opacity: 0.5,
   },
+
+  controleContainer: {
+    width: '100%',
+    marginBottom: 8,
+  },
+
   warningBox: {
     backgroundColor: '#291d08',
     borderWidth: 1,
@@ -652,21 +674,25 @@ const styles = StyleSheet.create({
     borderRadius: 5,
     marginBottom: 16,
   },
+
   warningText: {
     color: '#ffd477',
     fontSize: 12,
     fontFamily: 'monospace',
   },
+
   loadingContainer: {
     alignItems: 'center',
     padding: 35,
   },
+
   loadingText: {
     color: '#00ff88',
     fontSize: 12,
     fontFamily: 'monospace',
     marginTop: 15,
   },
+
   card: {
     backgroundColor: '#0b1510',
     borderWidth: 1,
@@ -675,6 +701,7 @@ const styles = StyleSheet.create({
     padding: 17,
     marginBottom: 16,
   },
+
   cardTitle: {
     color: '#00ff88',
     fontSize: 14,
@@ -683,53 +710,63 @@ const styles = StyleSheet.create({
     marginBottom: 14,
     letterSpacing: 1,
   },
+
   infoRow: {
     paddingVertical: 9,
     borderBottomWidth: 1,
     borderBottomColor: '#14271c',
   },
+
   infoLabel: {
     color: '#78a88a',
     fontSize: 11,
     fontFamily: 'monospace',
     marginBottom: 5,
   },
+
   infoValue: {
     color: '#e0eee5',
     fontSize: 15,
     fontWeight: 'bold',
     fontFamily: 'monospace',
   },
+
   highlight: {
     color: '#00ff88',
   },
+
   errorText: {
     color: '#ff5570',
     fontSize: 12,
     marginTop: 12,
   },
+
   emptyText: {
     color: '#78a88a',
     fontSize: 12,
     fontFamily: 'monospace',
     marginTop: 5,
   },
+
   rejectedItem: {
     borderTopWidth: 1,
     borderTopColor: '#26382c',
     paddingVertical: 12,
   },
+
   rejectedTitle: {
     color: '#ff5570',
     fontSize: 13,
     fontWeight: 'bold',
     marginBottom: 5,
   },
+
   rejectedText: {
     color: '#c2d3c8',
     fontSize: 11,
     marginTop: 3,
   },
+
   footer: {
     color: '#47765a',
     fontSize: 10,

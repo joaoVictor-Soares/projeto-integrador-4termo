@@ -81,11 +81,7 @@ function formatarAcuracia(valor?: number | null) {
 }
 
 function obterMensagemErro(error: unknown) {
-  if (
-    error &&
-    typeof error === 'object' &&
-    'response' in error
-  ) {
+  if (error && typeof error === 'object' && 'response' in error) {
     const resposta = error.response as {
       data?: { message?: string; detail?: string };
     };
@@ -100,6 +96,22 @@ function obterMensagemErro(error: unknown) {
   return 'Não foi possível conectar ao servidor.';
 }
 
+function montarUrlImagem(imagemUrl: string, baseURL: string) {
+  const caminho = imagemUrl.trim();
+
+  if (/^https?:\/\//i.test(caminho)) {
+    return caminho;
+  }
+
+  const origemAPI = baseURL.replace(/\/api\/?$/, '').replace(/\/$/, '');
+
+  const caminhoNormalizado = caminho.startsWith('/')
+    ? caminho
+    : `/${caminho}`;
+
+  return `${origemAPI}${caminhoNormalizado}`;
+}
+
 function CartaoPeca({
   peca,
   imagem,
@@ -108,6 +120,10 @@ function CartaoPeca({
   imagem?: ImagemAutenticada;
 }) {
   const [erroImagem, setErroImagem] = useState(false);
+
+  useEffect(() => {
+    setErroImagem(false);
+  }, [imagem?.uri]);
 
   return (
     <View style={styles.card}>
@@ -121,22 +137,35 @@ function CartaoPeca({
         </View>
       </View>
 
-      {imagem && !erroImagem ? (
-        <Image
-          source={imagem}
-          style={styles.image}
-          resizeMode="contain"
-          onError={() => setErroImagem(true)}
-        />
-      ) : (
-        <View style={styles.noImage}>
-          <Text style={styles.noImageText}>
-            {peca.imagemUrl
-              ? 'Não foi possível carregar a imagem.'
-              : 'Imagem não disponível para esta peça.'}
-          </Text>
-        </View>
-      )}
+      <View style={styles.imageContainer}>
+        {imagem && !erroImagem ? (
+          <Image
+            source={{
+              uri: imagem.uri,
+              headers: imagem.headers,
+            }}
+            style={styles.image}
+            resizeMode="contain"
+            onError={(evento) => {
+              console.error(
+                `Erro ao carregar imagem da peça ${peca.id}:`,
+                evento.nativeEvent.error
+              );
+              setErroImagem(true);
+            }}
+          />
+        ) : (
+          <View style={styles.noImage}>
+            <Text style={styles.noImageIcon}>!</Text>
+
+            <Text style={styles.noImageText}>
+              {peca.imagemUrl
+                ? 'Não foi possível carregar a imagem.'
+                : 'Imagem não disponível para esta peça.'}
+            </Text>
+          </View>
+        )}
+      </View>
 
       <View style={styles.divider} />
 
@@ -210,15 +239,14 @@ export default function PecasRecusadasScreen() {
       setPecas(lista);
 
       const baseURL = api.defaults.baseURL || '';
-      const origemAPI = baseURL.replace(/\/api\/?$/, '');
 
       if (token) {
         const novasImagens: Record<number, ImagemAutenticada> = {};
 
         lista.forEach((peca) => {
-          if (peca.imagemUrl) {
+          if (peca.imagemUrl?.trim()) {
             novasImagens[peca.id] = {
-              uri: `${origemAPI}${peca.imagemUrl}`,
+              uri: montarUrlImagem(peca.imagemUrl, baseURL),
               headers: {
                 Authorization: `Bearer ${token}`,
               },
@@ -368,7 +396,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#0b1510',
     borderWidth: 1,
     borderColor: '#17663e',
-    borderRadius: 6,
+    borderRadius: 10,
     padding: 17,
     marginBottom: 18,
   },
@@ -387,7 +415,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#0b1510',
     borderWidth: 1,
     borderColor: '#17663e',
-    borderRadius: 6,
+    borderRadius: 12,
     padding: 16,
     marginBottom: 16,
   },
@@ -396,6 +424,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
     marginBottom: 15,
+    gap: 8,
   },
   cardTitle: {
     color: '#00ff88',
@@ -408,29 +437,40 @@ const styles = StyleSheet.create({
     backgroundColor: '#35121a',
     borderWidth: 1,
     borderColor: '#ff5570',
-    borderRadius: 4,
-    padding: 6,
+    borderRadius: 6,
+    paddingVertical: 7,
+    paddingHorizontal: 9,
   },
   badgeText: {
     color: '#ff5570',
     fontSize: 9,
     fontWeight: 'bold',
   },
-  image: {
+  imageContainer: {
     width: '100%',
-    height: 210,
+    height: 230,
     backgroundColor: '#050807',
-    borderRadius: 5,
-  },
-  noImage: {
-    height: 120,
-    backgroundColor: '#101b14',
     borderWidth: 1,
     borderColor: '#26382c',
-    borderRadius: 5,
+    borderRadius: 9,
+    overflow: 'hidden',
+  },
+  image: {
+    width: '100%',
+    height: '100%',
+    backgroundColor: '#050807',
+  },
+  noImage: {
+    flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    padding: 15,
+    padding: 18,
+  },
+  noImageIcon: {
+    color: '#ff5570',
+    fontSize: 30,
+    fontWeight: 'bold',
+    marginBottom: 8,
   },
   noImageText: {
     color: '#78a88a',
@@ -478,7 +518,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: '#a87922',
     padding: 15,
-    borderRadius: 6,
+    borderRadius: 8,
   },
   warningText: {
     color: '#ffd477',
@@ -489,7 +529,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: '#17663e',
     padding: 20,
-    borderRadius: 6,
+    borderRadius: 10,
   },
   emptyTitle: {
     color: '#00ff88',
